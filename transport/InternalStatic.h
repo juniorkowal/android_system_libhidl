@@ -33,6 +33,12 @@ extern DoNotDestruct<ConcurrentMap<wp<::android::hidl::base::V1_0::IBase>, Sched
 // TODO(b/69122224): remove this once no prebuilts reference it
 extern DoNotDestruct<ConcurrentMap<wp<::android::hidl::base::V1_0::IBase>, bool>> gServiceSidMap;
 
+// Legacy gBn/gBsConstructorMap, as provided by libhidlbase_shim for old
+// prebuilt interface libraries that still register into them. nullptr if the
+// shim is not loaded.
+BnConstructorMap* getLegacyBnConstructorMap();
+BsConstructorMap* getLegacyBsConstructorMap();
+
 }  // namespace details
 }  // namespace hardware
 }  // namespace android

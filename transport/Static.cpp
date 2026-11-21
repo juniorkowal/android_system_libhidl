@@ -21,6 +21,7 @@
 #include "InternalStatic.h"
 
 #include <android/hidl/manager/1.0/IServiceManager.h>
+#include <dlfcn.h>
 #include <utils/Mutex.h>
 
 namespace android {
@@ -43,6 +44,24 @@ BnConstructorMap& getBnConstructorMap() {
 BsConstructorMap& getBsConstructorMap() {
     static BsConstructorMap& map = *new BsConstructorMap();
     return map;
+}
+
+template <typename Map>
+static Map* getLegacyMap(const char* symbol) {
+    // Not cached: the shim may be dlopen()ed after the first lookup.
+    void* handle = dlopen("libhidlbase_shim.so", RTLD_NOW | RTLD_NOLOAD);
+    if (handle == nullptr) return nullptr;
+    auto* map = static_cast<DoNotDestruct<Map>*>(dlsym(handle, symbol));
+    dlclose(handle);
+    return map == nullptr ? nullptr : &map->get();
+}
+
+BnConstructorMap* getLegacyBnConstructorMap() {
+    return getLegacyMap<BnConstructorMap>("_ZN7android8hardware7details17gBnConstructorMapE");
+}
+
+BsConstructorMap* getLegacyBsConstructorMap() {
+    return getLegacyMap<BsConstructorMap>("_ZN7android8hardware7details17gBsConstructorMapE");
 }
 
 }  // namespace details
